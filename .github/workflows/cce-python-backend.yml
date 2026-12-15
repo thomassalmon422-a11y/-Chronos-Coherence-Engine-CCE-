@@ -2,7 +2,7 @@ name: CCE Python Backend
 
 on:
   push:
-    branches: [cce-python-backend-deploy]
+    branches: [cce-python-backend-deploy, cce-security-remediation-v0-2]
     paths:
       - "services/cce-python/**"
       - ".github/workflows/cce-python-backend.yml"
