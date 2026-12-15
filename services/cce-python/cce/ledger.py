@@ -1,4 +1,4 @@
-import hashlib, hmac, json, sqlite3, threading
+import hashlib, hmac, json, sqlite3, threading, uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -35,8 +35,8 @@ class EventLedger:
     def register_agent(self, agent_id, public_key_b64):
         with self._connect() as db:
             db.execute("INSERT INTO agent_keys(agent_id,public_key_b64,active,created_at) VALUES(?,?,1,?) ON CONFLICT(agent_id) DO UPDATE SET public_key_b64=excluded.public_key_b64,active=1", (agent_id,public_key_b64,utcnow()))
-        self.append("agent-"+hashlib.sha256(agent_id.encode()).hexdigest()[:24],"agent_registered",{"agent_id":agent_id})
-    def get_agent_key(self, agent_id):
+        self.append(str(uuid.uuid4()),"agent_registered",{"agent_id":agent_id})
+    def revoke_agent(self, agent_id):\n        with self._connect() as db:\n            cur=db.execute("UPDATE agent_keys SET active=0 WHERE agent_id=? AND active=1",(agent_id,))\n        if cur.rowcount != 1: raise ValueError("agent_not_active_or_not_found")\n        self.append(str(uuid.uuid4()),"agent_revoked",{"agent_id":agent_id})\n    def get_agent_key(self, agent_id):
         with self._connect() as db:
             row=db.execute("SELECT public_key_b64,active FROM agent_keys WHERE agent_id=?",(agent_id,)).fetchone()
         return row["public_key_b64"] if row and row["active"] else None
