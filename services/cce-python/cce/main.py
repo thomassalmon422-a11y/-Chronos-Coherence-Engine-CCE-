@@ -40,7 +40,7 @@ def register_agent(payload: AgentRegistrationRequest):
     except Exception as exc: raise HTTPException(status_code=422,detail="Invalid Ed25519 public key encoding") from exc
     ledger.register_agent(payload.agent_id,payload.public_key_b64)
     return {"registered":True,"agent_id":payload.agent_id,"signature_algorithm":"Ed25519"}
-@app.post("/v1/messages/receive",dependencies=[Depends(require_token)])
+@app.post("/v1/agents/{agent_id}/revoke",dependencies=[Depends(require_token)])\ndef revoke_agent(agent_id: str):\n    try: ledger.revoke_agent(agent_id)\n    except ValueError as exc: raise HTTPException(status_code=404,detail=str(exc)) from exc\n    return {"revoked":True,"agent_id":agent_id}\n@app.post("/v1/messages/receive",dependencies=[Depends(require_token)])
 def receive_message(payload: AgentMessageRequest):
     envelope=payload.model_dump()
     public_key=ledger.get_agent_key(payload.sender_id)
