@@ -1,0 +1,35 @@
+name: CCE Python Backend
+
+on:
+  push:
+    branches: [cce-python-backend-deploy]
+    paths:
+      - "services/cce-python/**"
+      - ".github/workflows/cce-python-backend.yml"
+  pull_request:
+    paths:
+      - "services/cce-python/**"
+      - ".github/workflows/cce-python-backend.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/cce-python
+    env:
+      CCE_API_TOKEN: test-api-token-which-is-long-enough
+      CCE_LEDGER_HMAC_KEY: test-ledger-hmac-key-long-enough
+      CCE_MESSAGE_KEY: test-message-key-long-enough
+      CCE_LEDGER_PATH: /tmp/cce-ci-ledger.sqlite3
+      CCE_ALLOWED_ORIGINS: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/cce-python/requirements.txt
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
