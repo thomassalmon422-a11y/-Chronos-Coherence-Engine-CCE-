@@ -1,0 +1,12 @@
+[project]
+name = "cce-python"
+version = "0.2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "cryptography",
+    "pydantic",
+]
+
+[tool.vercel]
+entrypoint = "cce.main:app"
