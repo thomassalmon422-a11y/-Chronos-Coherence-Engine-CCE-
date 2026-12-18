@@ -8,7 +8,7 @@ FastAPI service designed to pair with the NexusRouter Base44 interface.
 - Evidence checks for lexical support, source freshness and caller-declared provenance.
 - Bounded revision loop; failed outputs remain blocked.
 - G-SHIELD policy evaluation; high-impact actions require approval and remain non-executable.
-- SQLite event ledger with canonical JSON, SHA-256 hash chaining and HMAC.
+- Event ledger with canonical JSON, SHA-256 hash chaining and HMAC. SQLite by default; Postgres (durable) when `CCE_DATABASE_URL`/`DATABASE_URL` is set.
 - AES-256-GCM message encryption.
 - Ed25519 agent public-key registry and signed message intake.
 - Per-agent monotonic sequence enforcement and globally unique message IDs for replay/deduplication.
@@ -21,7 +21,7 @@ Install requirements and set unique secrets, then run:
 Tests: `pytest -q`
 
 ## Environment
-`CCE_API_TOKEN`, `CCE_LEDGER_HMAC_KEY`, and `CCE_MESSAGE_KEY` are required and must be distinct secrets of at least 24 characters. `CCE_LEDGER_PATH` sets SQLite storage. `CCE_ALLOWED_ORIGINS` is a comma-separated exact-origin allowlist. `CCE_MIN_COHERENCE_SCORE` defaults to 0.72. `CCE_MAX_REVISION_ATTEMPTS` is 0–3. Only `CCE_MODEL_MODE=demo` is implemented.
+`CCE_API_TOKEN`, `CCE_LEDGER_HMAC_KEY`, and `CCE_MESSAGE_KEY` are required and must be distinct secrets of at least 24 characters. `CCE_LEDGER_PATH` sets SQLite storage. `CCE_DATABASE_URL` (or `DATABASE_URL`) switches the ledger to Postgres — required for durable storage on serverless hosts (e.g. Vercel) where the filesystem is ephemeral; `/health` reports `ledger_backend` so the active store is checkable without exposing the URL. Use the provider's pooled connection string (e.g. Neon/Supabase pooler) for serverless. `CCE_ALLOWED_ORIGINS` is a comma-separated exact-origin allowlist. `CCE_MIN_COHERENCE_SCORE` defaults to 0.72. `CCE_MAX_REVISION_ATTEMPTS` is 0–3. Only `CCE_MODEL_MODE=demo` is implemented.
 
 ## API
 - `GET /health`
