@@ -8,7 +8,7 @@ from .ledger import EventLedger
 from .orchestrator import CCEOrchestrator
 from .messaging import seal_message, verify_agent_signature, decrypt_agent_message, signed_message_bytes
 settings = get_settings()
-ledger = EventLedger(settings.ledger_path,settings.ledger_hmac_key)
+ledger = EventLedger(settings.ledger_path,settings.ledger_hmac_key,database_url=settings.database_url)
 engine = CCEOrchestrator(ledger,settings.min_coherence_score,settings.max_revision_attempts)
 app = FastAPI(title="Chronos Coherence Engine API",version="0.2.0")
 if settings.allowed_origins:
@@ -16,7 +16,7 @@ if settings.allowed_origins:
 def require_token(authorization: str|None=Header(default=None)):
     if not authorization or not hmac.compare_digest(authorization,f"Bearer {settings.api_token}"): raise HTTPException(status_code=401,detail="Unauthorized")
 @app.get("/health")
-def health(): return {"status":"ok","service":"cce-python-core","version":"0.2.0"}
+def health(): return {"status":"ok","service":"cce-python-core","version":"0.2.0","ledger_backend":ledger.backend}
 @app.post("/v1/analyze",dependencies=[Depends(require_token)])
 def analyze(payload: AnalyzeRequest):
     result=engine.run(payload.model_dump())
