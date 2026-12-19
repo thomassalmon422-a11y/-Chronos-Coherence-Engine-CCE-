@@ -1,0 +1,18 @@
+name: Deploy CCE backend to Render
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL is not configured in repository secrets." >&2
+            exit 1
+          fi
+          curl --fail-with-body --show-error --silent --request POST "$RENDER_DEPLOY_HOOK_URL"

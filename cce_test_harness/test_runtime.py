@@ -62,6 +62,38 @@ def test_runtime_hashes_and_links_entries():
     assert CCE.LEDGER[1]["payload"]["prev_hash"] == CCE.LEDGER[0]["hash"]
     assert CCE.verify_ledger()
 
+def test_governance_action_is_recorded_with_status_and_details():
+    CCE.log_governance_action(
+        "ACTION_RECORDED",
+        "TEST_POLICY",
+        "RECORDED",
+        {"source_id": "source-1"},
+    )
+    payload = CCE.LEDGER[0]["payload"]
+    assert payload["action"] == "ACTION_RECORDED"
+    assert payload["policy"] == "TEST_POLICY"
+    assert payload["status"] == "RECORDED"
+    assert payload["details"] == {"source_id": "source-1"}
+    assert CCE.verify_ledger()
+
+@pytest.mark.parametrize(
+    "action,policy,status",
+    [("", "POLICY", "STATUS"), ("ACTION", " ", "STATUS"), ("ACTION", "POLICY", "")],
+)
+def test_governance_action_rejects_empty_required_strings(action, policy, status):
+    with pytest.raises(ValueError):
+        CCE.log_governance_action(action, policy, status)
+
+def test_governance_action_rejects_non_dictionary_details():
+    with pytest.raises(ValueError):
+        CCE.log_governance_action("ACTION", "POLICY", "STATUS", "details")
+
+def test_zero_report_stream_returns_zero_totals_without_appending_entries(capsys):
+    result = CCE.live_coherence_stream(0)
+    assert result == {"zdav": 0.0, "premium": 0.0, "pra": 0.0, "ledger_entries": 0}
+    assert CCE.LEDGER == []
+    assert "SYNTHETIC DEMO ONLY" in capsys.readouterr().out
+
 def test_runtime_detects_payload_tampering():
     CCE.ultra_strang_commit({"action":"one"})
     CCE.LEDGER[0]["payload"]["action"] = "altered"
