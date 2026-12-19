@@ -4,7 +4,7 @@
   "description": "Deterministic Financial Risk Mitigation & Monetization System",
   "main": "index.html",
   "scripts": {
-    "test": "echo \"No tests specified\" && exit 0"
+    "test": "python3 -m pytest cce_test_harness -q && cd services/cce-python && python3 -m pytest -q"
   },
   "repository": {
     "type": "git",
