@@ -1,6 +1,11 @@
 name: Deploy CCE backend to Render
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "services/cce-python/**"
+      - ".github/workflows/render-backend-deploy.yml"
   workflow_dispatch:
 
 jobs:
